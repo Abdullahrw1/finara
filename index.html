@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Finara — Personal Finance Tools</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:     #0f0f0f;
+    --paper:   #f8f7f3;
+    --muted:   #6b6b6b;
+    --rule:    #dddbd5;
+    --accent:  #1a6b4a;
+    --accent2: #e8f4ee;
+    --mono:    'JetBrains Mono', monospace;
+    --serif:   'DM Serif Display', serif;
+    --sans:    'Inter', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 40px;
+    background: rgba(248,247,243,0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .logo {
+    font-family: var(--serif);
+    font-size: 22px;
+    letter-spacing: -0.5px;
+    color: var(--ink);
+  }
+  .logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 28px; }
+  .nav-links a {
+    font-size: 13px; font-weight: 500; color: var(--muted);
+    text-decoration: none; letter-spacing: 0.02em;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--ink); }
+
+  /* ── HERO ── */
+  .hero {
+    margin-top: 61px;
+    padding: 90px 40px 60px;
+    border-bottom: 1px solid var(--rule);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+    align-items: center;
+    max-width: 1100px;
+    margin-left: auto; margin-right: auto;
+  }
+  .hero-text h1 {
+    font-family: var(--serif);
+    font-size: clamp(40px, 5vw, 62px);
+    line-height: 1.08;
+    letter-spacing: -1px;
+    margin-bottom: 20px;
+  }
+  .hero-text h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+  .hero-text p {
+    color: var(--muted);
+    font-size: 16px;
+    max-width: 380px;
+    line-height: 1.7;
+  }
+  .ticker-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--ink);
+    border-radius: 16px;
+    padding: 28px;
+    color: #fff;
+  }
+  .ticker-label {
+    font-size: 11px; font-weight: 600; letter-spacing: 0.12em;
+    color: #888; text-transform: uppercase;
+  }
+  .ticker-value {
+    font-family: var(--mono);
+    font-size: 36px;
+    font-weight: 500;
+    color: #7dffb3;
+  }
+  .ticker-sub {
+    font-size: 12px; color: #666;
+    margin-top: 4px;
+  }
+  .ticker-divider {
+    border: none; border-top: 1px solid #222;
+    margin: 4px 0;
+  }
+
+  /* ── SECTION ── */
+  .section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 70px 40px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .section-eyebrow {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .section-title {
+    font-family: var(--serif);
+    font-size: clamp(26px, 3vw, 38px);
+    letter-spacing: -0.5px;
+    margin-bottom: 40px;
+    line-height: 1.1;
+  }
+
+  /* ── CALC CARDS ── */
+  .calc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+  }
+  .calc-card {
+    background: #fff;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    padding: 30px;
+    transition: box-shadow .2s;
+  }
+  .calc-card:hover { box-shadow: 0 8px 32px rgba(0,0,0,0.07); }
+  .calc-card h3 {
+    font-family: var(--serif);
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+  .calc-card .desc {
+    font-size: 13px; color: var(--muted);
+    margin-bottom: 24px;
+    line-height: 1.55;
+  }
+
+  /* ── FORM CONTROLS ── */
+  .field { margin-bottom: 16px; }
+  .field label {
+    display: block;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .field input[type="number"], .field input[type="range"] {
+    width: 100%;
+  }
+  .field input[type="number"] {
+    padding: 10px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    font-family: var(--mono);
+    font-size: 14px;
+    background: var(--paper);
+    color: var(--ink);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .field input[type="number"]:focus { border-color: var(--accent); }
+  .field input[type="range"] {
+    -webkit-appearance: none;
+    height: 4px;
+    background: var(--rule);
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+  .field input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: var(--accent);
+    cursor: pointer;
+  }
+  .range-display {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-top: 4px;
+  }
+
+  /* ── RESULT BOX ── */
+  .result-box {
+    margin-top: 20px;
+    background: var(--accent2);
+    border: 1px solid #b8dfc9;
+    border-radius: 10px;
+    padding: 18px 20px;
+  }
+  .result-box .result-label {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+  .result-box .result-value {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .result-box .result-sub {
+    font-size: 12px; color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* ── RULE/QUOTE SECTION ── */
+  .quote-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 40px;
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .quote-line { width: 3px; height: 80px; background: var(--accent); flex-shrink: 0; }
+  blockquote {
+    font-family: var(--serif);
+    font-size: clamp(20px, 2.5vw, 28px);
+    font-style: italic;
+    line-height: 1.35;
+    color: var(--ink);
+    letter-spacing: -0.3px;
+  }
+  blockquote cite {
+    display: block;
+    font-family: var(--sans);
+    font-style: normal;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-top: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* ── CONCEPTS GRID ── */
+  .concepts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+  }
+  .concept-card {
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    padding: 22px;
+    background: #fff;
+  }
+  .concept-card .icon {
+    font-size: 22px; margin-bottom: 10px;
+  }
+  .concept-card h4 {
+    font-weight: 600; font-size: 14px; margin-bottom: 6px;
+  }
+  .concept-card p {
+    font-size: 13px; color: var(--muted); line-height: 1.55;
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 36px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  footer .logo { font-size: 16px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 30px 20px 50px; margin-top: 57px; }
+    .section { padding: 50px 20px; }
+    .quote-section { padding: 40px 20px; }
+    footer { flex-direction: column; gap: 10px; text-align: center; padding: 30px 20px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Fin<span>ara</span></div>
+  <div class="nav-links">
+    <a href="#calculators">Calculators</a>
+    <a href="#concepts">Concepts</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div style="border-bottom: 1px solid var(--rule); margin-top: 61px;">
+<div class="hero" style="margin-top:0; padding-top: 80px;">
+  <div class="hero-text">
+    <h1>Money decisions<br/>made <em>clear.</em></h1>
+    <p>Free, fast finance calculators — no signup, no ads, no nonsense. Built for anyone trying to understand their money better.</p>
+  </div>
+  <div class="ticker-row">
+    <div>
+      <div class="ticker-label">Compound Growth on $5,000</div>
+      <div class="ticker-value" id="hero-value">$0</div>
+      <div class="ticker-sub">over 20 years at 8% annual return</div>
+    </div>
+    <hr class="ticker-divider"/>
+    <div>
+      <div class="ticker-label">Rule of 72 — Double Time</div>
+      <div class="ticker-value" style="font-size:24px; color:#fff;" id="hero-double">9.0 years</div>
+      <div class="ticker-sub">at 8% annual return</div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- CALCULATORS -->
+<div class="section" id="calculators">
+  <div class="section-eyebrow">Tools</div>
+  <div class="section-title">Four calculators.<br/>Real answers.</div>
+
+  <div class="calc-grid">
+
+    <!-- 1. Compound Interest -->
+    <div class="calc-card">
+      <h3>Compound Interest</h3>
+      <p class="desc">See how your money grows when you leave it alone and let interest build on itself.</p>
+      <div class="field">
+        <label>Principal ($)</label>
+        <input type="number" id="ci-principal" value="5000" min="1" oninput="calcCI()"/>
+      </div>
+      <div class="field">
+        <label>Annual Rate — <span class="range-display" id="ci-rate-disp">7%</span></label>
+        <input type="range" id="ci-rate" min="1" max="20" value="7" step="0.5" oninput="document.getElementById('ci-rate-disp').textContent=this.value+'%'; calcCI()"/>
+      </div>
+      <div class="field">
+        <label>Years — <span class="range-display" id="ci-years-disp">15</span></label>
+        <input type="range" id="ci-years" min="1" max="40" value="15" oninput="document.getElementById('ci-years-disp').textContent=this.value; calcCI()"/>
+      </div>
+      <div class="result-box">
+        <div class="result-label">Future Value</div>
+        <div class="result-value" id="ci-result">—</div>
+        <div class="result-sub" id="ci-gain">—</div>
+      </div>
+    </div>
+
+    <!-- 2. Loan EMI -->
+    <div class="calc-card">
+      <h3>Loan Payment</h3>
+      <p class="desc">Know exactly what your monthly payment will be before you sign anything.</p>
+      <div class="field">
+        <label>Loan Amount ($)</label>
+        <input type="number" id="loan-amt" value="20000" min="1" oninput="calcLoan()"/>
+      </div>
+      <div class="field">
+        <label>Annual Rate — <span class="range-display" id="loan-rate-disp">6%</span></label>
+        <input type="range" id="loan-rate" min="0.5" max="25" value="6" step="0.25" oninput="document.getElementById('loan-rate-disp').textContent=this.value+'%'; calcLoan()"/>
+      </div>
+      <div class="field">
+        <label>Term (months) — <span class="range-display" id="loan-months-disp">48</span></label>
+        <input type="range" id="loan-months" min="6" max="360" value="48" step="6" oninput="document.getElementById('loan-months-disp').textContent=this.value; calcLoan()"/>
+      </div>
+      <div class="result-box">
+        <div class="result-label">Monthly Payment</div>
+        <div class="result-value" id="loan-result">—</div>
+        <div class="result-sub" id="loan-total">—</div>
+      </div>
+    </div>
+
+    <!-- 3. Savings Goal -->
+    <div class="calc-card">
+      <h3>Savings Goal</h3>
+      <p class="desc">Figure out how much to save each month to hit a target — vacation, car, emergency fund.</p>
+      <div class="field">
+        <label>Target Amount ($)</label>
+        <input type="number" id="sg-target" value="10000" min="1" oninput="calcSG()"/>
+      </div>
+      <div class="field">
+        <label>Annual Return — <span class="range-display" id="sg-rate-disp">5%</span></label>
+        <input type="range" id="sg-rate" min="0" max="15" value="5" step="0.5" oninput="document.getElementById('sg-rate-disp').textContent=this.value+'%'; calcSG()"/>
+      </div>
+      <div class="field">
+        <label>Months to Goal — <span class="range-display" id="sg-months-disp">24</span></label>
+        <input type="range" id="sg-months" min="1" max="240" value="24" step="1" oninput="document.getElementById('sg-months-disp').textContent=this.value; calcSG()"/>
+      </div>
+      <div class="result-box">
+        <div class="result-label">Monthly Deposit Needed</div>
+        <div class="result-value" id="sg-result">—</div>
+        <div class="result-sub" id="sg-sub">—</div>
+      </div>
+    </div>
+
+    <!-- 4. Inflation Erosion -->
+    <div class="calc-card">
+      <h3>Inflation Erosion</h3>
+      <p class="desc">What is today's money actually worth in the future? Find out what inflation quietly takes from you.</p>
+      <div class="field">
+        <label>Today's Value ($)</label>
+        <input type="number" id="inf-val" value="1000" min="1" oninput="calcInf()"/>
+      </div>
+      <div class="field">
+        <label>Inflation Rate — <span class="range-display" id="inf-rate-disp">3%</span></label>
+        <input type="range" id="inf-rate" min="0.5" max="15" value="3" step="0.25" oninput="document.getElementById('inf-rate-disp').textContent=this.value+'%'; calcInf()"/>
+      </div>
+      <div class="field">
+        <label>Years Ahead — <span class="range-display" id="inf-years-disp">10</span></label>
+        <input type="range" id="inf-years" min="1" max="50" value="10" step="1" oninput="document.getElementById('inf-years-disp').textContent=this.value; calcInf()"/>
+      </div>
+      <div class="result-box">
+        <div class="result-label">Purchasing Power Then</div>
+        <div class="result-value" id="inf-result">—</div>
+        <div class="result-sub" id="inf-sub">—</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- QUOTE -->
+<div class="quote-section">
+  <div class="quote-line"></div>
+  <blockquote>
+    "Do not save what is left after spending, but spend what is left after saving."
+    <cite>— Warren Buffett</cite>
+  </blockquote>
+</div>
+
+<!-- CONCEPTS -->
+<div class="section" id="concepts">
+  <div class="section-eyebrow">Reference</div>
+  <div class="section-title">Good to know.</div>
+  <div class="concepts-grid">
+    <div class="concept-card">
+      <div class="icon">📈</div>
+      <h4>Compound Interest</h4>
+      <p>Earning interest on your interest. The longer you wait, the faster it accelerates. Time in the market beats timing the market.</p>
+    </div>
+    <div class="concept-card">
+      <div class="icon">⚖️</div>
+      <h4>Rule of 72</h4>
+      <p>Divide 72 by your annual return rate to estimate how many years it takes to double your money. At 8%, that's 9 years.</p>
+    </div>
+    <div class="concept-card">
+      <div class="icon">🔥</div>
+      <h4>Inflation</h4>
+      <p>The silent tax. At 3% inflation, $1,000 today buys only ~$744 worth of goods in 10 years. Idle cash loses value.</p>
+    </div>
+    <div class="concept-card">
+      <div class="icon">🏦</div>
+      <h4>Emergency Fund</h4>
+      <p>Keep 3–6 months of expenses in a liquid, high-yield account. It's not an investment — it's your financial shock absorber.</p>
+    </div>
+    <div class="concept-card">
+      <div class="icon">💳</div>
+      <h4>Debt Snowball</h4>
+      <p>Pay minimums on all debts, then throw extra money at the smallest balance first. Each payoff builds momentum.</p>
+    </div>
+    <div class="concept-card">
+      <div class="icon">🎯</div>
+      <h4>50/30/20 Rule</h4>
+      <p>Allocate 50% to needs, 30% to wants, and 20% to savings or debt repayment. A simple starting framework for any budget.</p>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="logo">Fin<span style="color:var(--accent)">ara</span></div>
+  <div>Free to use. No data collected. No ads.</div>
+</footer>
+
+<script>
+  const fmt = v => '$' + Math.round(v).toLocaleString('en-US');
+  const fmtD = v => v.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+
+  // Hero counter animation
+  function animateTicker() {
+    const target = 5000 * Math.pow(1.08, 20);
+    let start = null;
+    const el = document.getElementById('hero-value');
+    const dur = 1600;
+    function step(ts) {
+      if (!start) start = ts;
+      const p = Math.min((ts - start) / dur, 1);
+      const ease = 1 - Math.pow(1-p, 3);
+      el.textContent = fmt(ease * target);
+      if (p < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+  window.addEventListener('load', animateTicker);
+
+  // Compound interest
+  function calcCI() {
+    const P = parseFloat(document.getElementById('ci-principal').value)||0;
+    const r = parseFloat(document.getElementById('ci-rate').value)/100;
+    const n = parseFloat(document.getElementById('ci-years').value);
+    const fv = P * Math.pow(1+r, n);
+    document.getElementById('ci-result').textContent = fmt(fv);
+    document.getElementById('ci-gain').textContent = `Gained ${fmt(fv-P)} on ${fmt(P)} invested`;
+  }
+
+  // Loan
+  function calcLoan() {
+    const P = parseFloat(document.getElementById('loan-amt').value)||0;
+    const r = parseFloat(document.getElementById('loan-rate').value)/100/12;
+    const n = parseFloat(document.getElementById('loan-months').value);
+    let monthly;
+    if (r === 0) { monthly = P/n; }
+    else { monthly = P * r * Math.pow(1+r,n) / (Math.pow(1+r,n)-1); }
+    const total = monthly * n;
+    document.getElementById('loan-result').textContent = '$' + fmtD(monthly) + '/mo';
+    document.getElementById('loan-total').textContent = `Total paid: ${fmt(total)} — Interest: ${fmt(total-P)}`;
+  }
+
+  // Savings goal
+  function calcSG() {
+    const FV = parseFloat(document.getElementById('sg-target').value)||0;
+    const r  = parseFloat(document.getElementById('sg-rate').value)/100/12;
+    const n  = parseFloat(document.getElementById('sg-months').value);
+    let monthly;
+    if (r === 0) { monthly = FV/n; }
+    else { monthly = FV * r / (Math.pow(1+r,n)-1); }
+    const totalDeposit = monthly * n;
+    document.getElementById('sg-result').textContent = '$' + fmtD(monthly) + '/mo';
+    document.getElementById('sg-sub').textContent = `You deposit ${fmt(totalDeposit)} total — growth covers the rest`;
+  }
+
+  // Inflation
+  function calcInf() {
+    const V = parseFloat(document.getElementById('inf-val').value)||0;
+    const r = parseFloat(document.getElementById('inf-rate').value)/100;
+    const n = parseFloat(document.getElementById('inf-years').value);
+    const real = V / Math.pow(1+r, n);
+    const lost = V - real;
+    document.getElementById('inf-result').textContent = fmt(real);
+    document.getElementById('inf-sub').textContent = `You silently lose ${fmt(lost)} in purchasing power`;
+  }
+
+  // Init all
+  calcCI(); calcLoan(); calcSG(); calcInf();
+</script>
+</body>
+</html>
